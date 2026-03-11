@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本TCG市場 勢力図 2026</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      background: #0f1117;
+      color: #e8e8e8;
+      padding: 32px 24px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 36px;
+    }
+
+    /* ===== POSITIONING MAP ===== */
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+
+    .map-container {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto 56px;
+    }
+
+    .map-frame {
+      position: relative;
+      width: 100%;
+      padding-bottom: 70%;
+      background: #161b27;
+      border: 1px solid #2a3040;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Quadrant backgrounds */
+    .quad {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+    }
+    .quad-tl { top: 0; left: 0; background: rgba(100,100,255,0.04); }
+    .quad-tr { top: 0; right: 0; background: rgba(50,200,100,0.04); }
+    .quad-bl { bottom: 0; left: 0; background: rgba(255,150,50,0.04); }
+    .quad-br { bottom: 0; right: 0; background: rgba(50,220,220,0.06); border: 2px dashed rgba(50,220,220,0.15); }
+
+    /* Axes */
+    .axis-h {
+      position: absolute;
+      top: 50%;
+      left: 4%;
+      right: 4%;
+      height: 1px;
+      background: #2a3040;
+    }
+    .axis-v {
+      position: absolute;
+      left: 50%;
+      top: 4%;
+      bottom: 4%;
+      width: 1px;
+      background: #2a3040;
+    }
+
+    /* Axis labels */
+    .ax-label {
+      position: absolute;
+      font-size: 11px;
+      color: #555;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .ax-left   { top: 50%; left: 1%; transform: translateY(-50%); }
+    .ax-right  { top: 50%; right: 1%; transform: translateY(-50%); }
+    .ax-top    { top: 2%; left: 50%; transform: translateX(-50%); }
+    .ax-bottom { bottom: 2%; left: 50%; transform: translateX(-50%); }
+
+    /* Quadrant labels */
+    .q-label {
+      position: absolute;
+      font-size: 10px;
+      color: #333;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Bubbles */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      transform: translate(-50%, -50%);
+      transition: transform 0.2s;
+      border: 2px solid rgba(255,255,255,0.12);
+    }
+    .bubble:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 10; }
+    .bubble span {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      line-height: 1.3;
+      padding: 2px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Tooltip */
+    .bubble .tip {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e2535;
+      border: 1px solid #3a4560;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 11px;
+      line-height: 1.6;
+      width: 200px;
+      z-index: 100;
+      color: #ccc;
+      white-space: normal;
+      pointer-events: none;
+    }
+    .bubble:hover .tip { display: block; }
+    .tip strong { color: #fff; display: block; margin-bottom: 4px; font-size: 12px; }
+
+    /* Segment colors */
+    .seg-a { background: radial-gradient(circle at 35% 35%, #ff6b6b, #c0392b); }
+    .seg-b { background: radial-gradient(circle at 35% 35%, #a29bfe, #6c5ce7); }
+    .seg-c { background: radial-gradient(circle at 35% 35%, #74b9ff, #0984e3); }
+    .seg-d { background: radial-gradient(circle at 35% 35%, #55efc4, #00b894); }
+    .seg-self { background: radial-gradient(circle at 35% 35%, #ffeaa7, #fdcb6e); border: 3px solid #ffeaa7 !important; }
+
+    /* ===== LEGEND ===== */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 48px;
+      max-width: 860px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ===== MARKET SHARE BAR ===== */
+    .share-section {
+      max-width: 860px;
+      margin: 0 auto 48px;
+    }
+    .share-bar-wrap {
+      background: #161b27;
+      border-radius: 12px;
+      padding: 24px 28px;
+      border: 1px solid #2a3040;
+    }
+    .share-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .share-label {
+      font-size: 12px;
+      width: 160px;
+      flex-shrink: 0;
+      color: #ccc;
+    }
+    .share-bar-bg {
+      flex: 1;
+      height: 22px;
+      background: #1e2535;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .share-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      transition: width 1s ease;
+    }
+    .share-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: #aaa;
+      width: 60px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ===== SEGMENT CARDS ===== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      max-width: 860px;
+      margin: 0 auto 48px;
+    }
+    .seg-card {
+      background: #161b27;
+      border: 1px solid #2a3040;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .seg-card.highlight {
+      border-color: #fdcb6e;
+      background: #1c1a10;
+    }
+    .seg-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .seg-badge {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .seg-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .seg-card-share {
+      margin-left: auto;
+      font-size: 11px;
+      color: #888;
+      background: #1e2535;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .highlight .seg-card-share {
+      background: #2a2010;
+      color: #fdcb6e;
+    }
+    .seg-card p {
+      font-size: 12px;
+      line-height: 1.7;
+      color: #999;
+      margin-bottom: 12px;
+    }
+    .strategy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .strategy-list li {
+      font-size: 11px;
+      color: #bbb;
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .strategy-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: #555;
+    }
+    .player-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .player-chip {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #1e2535;
+      color: #ccc;
+      border: 1px solid #2a3040;
+    }
+
+    /* ===== BLANK SPACE CALLOUT ===== */
+    .callout {
+      max-width: 860px;
+      margin: 0 auto 40px;
+      background: linear-gradient(135deg, #1c1a10, #1a1c10);
+      border: 1px solid #fdcb6e44;
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+    .callout-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fdcb6e;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout p {
+      font-size: 12px;
+      line-height: 1.8;
+      color: #bbb;
+    }
+    .callout strong { color: #ffeaa7; }
+
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: #444;
+      padding-top: 16px;
+      border-top: 1px solid #1e2535;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>日本TCG市場 勢力図 2026</h1>
+  <p class="subtitle">市場規模 約3,024億円（2024年度、過去最高）｜調査日：2026-03-11</p>
+
+  <!-- POSITIONING MAP -->
+  <p class="section-title" style="text-align:center; max-width:860px; margin: 0 auto 16px;">ポジショニングマップ</p>
+  <div class="map-container">
+    <div class="map-frame">
+
+      <!-- Quadrant fills -->
+      <div class="quad quad-tl"></div>
+      <div class="quad quad-tr"></div>
+      <div class="quad quad-bl"></div>
+      <div class="quad quad-br"></div>
+
+      <!-- Axes -->
+      <div class="axis-h"></div>
+      <div class="axis-v"></div>
+
+      <!-- Axis labels -->
+      <div class="ax-label ax-left">◀ エンタメ・コレクション</div>
+      <div class="ax-label ax-right">教育・学習 ▶</div>
+      <div class="ax-label ax-top">大人・競技志向 ▲</div>
+      <div class="ax-label ax-bottom">▼ 子ども・ファミリー向け</div>
+
+      <!-- Quadrant labels -->
+      <div class="q-label" style="top:8%;left:12%">大人向け<br>エンタメ</div>
+      <div class="q-label" style="top:8%;right:8%">大人向け<br>学習</div>
+      <div class="q-label" style="bottom:6%;left:12%">子ども向け<br>エンタメ</div>
+      <div class="q-label" style="bottom:6%;right:8%">子ども向け<br>学習</div>
+
+      <!-- A: エンタメ大手 -->
+      <!-- ポケモン -->
+      <div class="bubble seg-a" style="width:90px;height:90px;left:18%;top:58%;">
+        <span>ポケモン<br>カード</span>
+        <div class="tip">
+          <strong>ポケモンカードゲーム</strong>
+          市場シェア約40%（最大）<br>
+          全世代IP×希少カード戦略<br>
+          推定売上：約1,200億円
+        </div>
+      </div>
+      <!-- 遊戯王 -->
+      <div class="bubble seg-a" style="width:65px;height:65px;left:11%;top:42%;">
+        <span>遊戯王</span>
+        <div class="tip">
+          <strong>遊戯王OCG（KONAMI）</strong>
+          1999年〜の老舗<br>
+          競技大会でコア層確保<br>
+          推定売上：約500億円
+        </div>
+      </div>
+      <!-- ワンピース -->
+      <div class="bubble seg-a" style="width:60px;height:60px;left:22%;top:46%;">
+        <span>ワン<br>ピース</span>
+        <div class="tip">
+          <strong>ONE PIECEカードゲーム（バンダイ）</strong>
+          2022年参入で急成長<br>
+          原作連動×希少性演出<br>
+          推定売上：約400億円
+        </div>
+      </div>
+      <!-- デュエルマスターズ -->
+      <div class="bubble seg-a" style="width:55px;height:55px;left:26%;top:65%;">
+        <span>デュエマ</span>
+        <div class="tip">
+          <strong>デュエル・マスターズ（タカラトミー）</strong>
+          小学生男子が主戦場<br>
+          コロコロコミックとの連動<br>
+          推定売上：約300億円
+        </div>
+      </div>
+
+      <!-- B: アニメ・VTuber -->
+      <!-- ヴァイスシュヴァルツ -->
+      <div class="bubble seg-b" style="width:48px;height:48px;left:13%;top:28%;">
+        <span style="font-size:9px">ヴァイス</span>
+        <div class="tip">
+          <strong>ヴァイスシュヴァルツ（ブシロード）</strong>
+          多数アニメIPが参戦するクロスオーバー型<br>
+          推定売上：約140億円
+        </div>
+      </div>
+      <!-- hololive -->
+      <div class="bubble seg-b" style="width:40px;height:40px;left:19%;top:20%;">
+        <span style="font-size:9px">holo<br>live</span>
+        <div class="tip">
+          <strong>hololive OFFICIAL CARD GAME（カバー×ブシロード）</strong>
+          VTuber専用TCG。2025年TCG新作賞受賞<br>
+          「ライブステージ」ゲームデザイン
+        </div>
+      </div>
+
+      <!-- C: 競技グローバル -->
+      <!-- MTG -->
+      <div class="bubble seg-c" style="width:44px;height:44px;left:7%;top:16%;">
+        <span>MTG</span>
+        <div class="tip">
+          <strong>Magic: The Gathering（ウィザーズ）</strong>
+          世界最古のTCG・32年の歴史<br>
+          50カ国7,000万人。世界大会エコシステム
+        </div>
+      </div>
+      <!-- FaB -->
+      <div class="bubble seg-c" style="width:34px;height:34px;left:8%;top:30%;">
+        <span style="font-size:9px">FaB</span>
+        <div class="tip">
+          <strong>Flesh and Blood（LSS）</strong>
+          競技志向のコア層に台頭中<br>
+          デジタル非対応で公平性を重視
+        </div>
+      </div>
+
+      <!-- D: 教育系競合 -->
+      <!-- Hi!story -->
+      <div class="bubble seg-d" style="width:42px;height:42px;left:68%;top:68%;">
+        <span style="font-size:9px">Hi!story</span>
+        <div class="tip">
+          <strong>Hi!story ハイスト（Highsto）</strong>
+          東大・慶應・法政大生発の歴史TCG<br>
+          生成AI×歴史カードゲームで法人化（2024年）
+        </div>
+      </div>
+      <!-- 勉ゲー -->
+      <div class="bubble seg-d" style="width:34px;height:34px;left:80%;top:73%;">
+        <span style="font-size:9px">勉ゲー</span>
+        <div class="tip">
+          <strong>勉ゲー（TRYBE）</strong>
+          全教科対応の教育カードゲームシリーズ<br>
+          老舗商社との共同開発
+        </div>
+      </div>
+      <!-- プロジェクトデザイン -->
+      <div class="bubble seg-d" style="width:38px;height:38px;left:84%;top:28%;">
+        <span style="font-size:9px">PD<br>研修</span>
+        <div class="tip">
+          <strong>プロジェクトデザイン</strong>
+          企業・学校向け研修用カードゲーム<br>
+          官公庁・企業との実績あり
+        </div>
+      </div>
+      <!-- マイナビ -->
+      <div class="bubble seg-d" style="width:32px;height:32px;left:76%;top:55%;">
+        <span style="font-size:9px">MY<br>NAVI</span>
+        <div class="tip">
+          <strong>マイナビ キャリア教育カードゲーム</strong>
+          中学校向け無償出張授業<br>
+          企業教育研究会と共同開発
+        </div>
+      </div>
+
+      <!-- SELF: 自社ポジション -->
+      <div class="bubble seg-self" style="width:52px;height:52px;left:72%;top:50%;">
+        <span style="font-size:9px;color:#1a1a00;">自社<br>★</span>
+        <div class="tip">
+          <strong>自社（歴史カードゲームEdTech）</strong>
+          ゲームの面白さ＋学習目的の両立<br>
+          主体的・探究的な学びをデザイン<br>
+          ← ここが現状の空白地帯
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div>A：エンタメ大手IP型</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#6c5ce7"></div>B：アニメ・VTuberファン型</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0984e3"></div>C：グローバル競技ゲーマー型</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00b894"></div>D：教育・学習特化型</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fdcb6e"></div>★ 自社ポジション（目標）</div>
+    <div class="legend-item" style="color:#666; font-size:11px;">※ バブルの大きさ ≈ 市場規模</div>
+  </div>
+
+  <!-- MARKET SHARE -->
+  <div class="share-section">
+    <p class="section-title">市場シェア概算（2024年度・推定）</p>
+    <div class="share-bar-wrap">
+      <div class="share-row">
+        <div class="share-label">ポケモンカード</div>
+        <div class="share-bar-bg"><div class="share-bar-fill" style="width:40%;background:#c0392b;">40%</div></div>
+        <div class="share-num">約1,200億円</div>
+      </div>
+      <div class="share-row">
+        <div class="share-label">遊戯王OCG</div>
+        <div class="share-bar-bg"><div class="share-bar-fill" style="width:16%;background:#e74c3c;">16%</div></div>
+        <div class="share-num">約500億円</div>
+      </div>
+      <div class="share-row">
+        <div class="share-label">ONE PIECEカードゲーム</div>
+        <div class="share-bar-bg"><div class="share-bar-fill" style="width:13%;background:#e55;">13%</div></div>
+        <div class="share-num">約400億円</div>
+      </div>
+      <div class="share-row">
+        <div class="share-label">デュエル・マスターズ</div>
+        <div class="share-bar-bg"><div class="share-bar-fill" style="width:10%;background:#c0392b;">10%</div></div>
+        <div class="share-num">約300億円</div>
+      </div>
+      <div class="share-row">
+        <div class="share-label">ヴァイスシュヴァルツ</div>
+        <div class="share-bar-bg"><div class="share-bar-fill" style="width:4.5%;background:#6c5ce7;">4.5%</div></div>
+        <div class="share-num">約140億円</div>
+      </div>
+      <div class="share-row">
+        <div class="share-label">MTG・その他グローバル</div>
+        <div class="share-bar-bg"><div class="share-bar-fill" style="width:5%;background:#0984e3;">5%</div></div>
+        <div class="share-num">約150億円</div>
+      </div>
+      <div class="share-row">
+        <div class="share-label">教育系・その他</div>
+        <div class="share-bar-bg"><div class="share-bar-fill" style="width:1%;background:#00b894; min-width:40px;">〈1%</div></div>
+        <div class="share-num">数億円規模</div>
+      </div>
+      <div class="share-row">
+        <div class="share-label">その他（輸入・同人等）</div>
+        <div class="share-bar-bg"><div class="share-bar-fill" style="width:10.5%;background:#444;">10%</div></div>
+        <div class="share-num">約330億円</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGMENT CARDS -->
+  <p class="section-title" style="max-width:860px;margin:0 auto 16px;">セグメント別 戦略まとめ</p>
+  <div class="cards-grid">
+
+    <div class="seg-card">
+      <div class="seg-card-header">
+        <div class="seg-badge" style="background:#c0392b"></div>
+        <div class="seg-card-title">A：エンタメ大手IP型</div>
+        <div class="seg-card-share">シェア約85%</div>
+      </div>
+      <p>強力なアニメ・ゲームIPを軸に全世代を取り込む。コレクション需要と競技需要を両立し、定期新弾で継続課金を促す。</p>
+      <ul class="strategy-list">
+        <li>IPの定期的な刺激（アニメ新作・映画）で新規獲得</li>
+        <li>限定カード・シリアルで希少性と投機需要を演出</li>
+        <li>公認大会でコア層のロイヤリティを維持</li>
+        <li>小売流通・コンビニ等での圧倒的棚確保</li>
+      </ul>
+      <div class="player-chips">
+        <span class="player-chip">ポケモン</span>
+        <span class="player-chip">遊戯王（KONAMI）</span>
+        <span class="player-chip">ワンピース（バンダイ）</span>
+        <span class="player-chip">デュエマ（タカラトミー）</span>
+      </div>
+    </div>
+
+    <div class="seg-card">
+      <div class="seg-card-header">
+        <div class="seg-badge" style="background:#6c5ce7"></div>
+        <div class="seg-card-title">B：アニメ・VTuberファン型</div>
+        <div class="seg-card-share">シェア約7%</div>
+      </div>
+      <p>特定IP・VTuberのコアファンに「推しのカードを集める」という消費行動で刺さる。ゲーム性よりファンアイテム価値が軸。</p>
+      <ul class="strategy-list">
+        <li>IPライセンス取得で既存ファンの愛着を購買につなげる</li>
+        <li>入門障壁を低く設定し間口を広く</li>
+        <li>SNS・ファンコミュニティで口コミを加速</li>
+        <li>VTuber×TCGというニッチの先占で差別化</li>
+      </ul>
+      <div class="player-chips">
+        <span class="player-chip">ヴァイスシュヴァルツ（ブシロード）</span>
+        <span class="player-chip">hololive OFFICIAL CARD GAME</span>
+      </div>
+    </div>
+
+    <div class="seg-card">
+      <div class="seg-card-header">
+        <div class="seg-badge" style="background:#0984e3"></div>
+        <div class="seg-card-title">C：グローバル競技ゲーマー型</div>
+        <div class="seg-card-share">シェア約3〜5%</div>
+      </div>
+      <p>深いゲームメカニクスと世界大会エコシステムで「本気でゲームをしたい」競技層を囲い込む。海外発文化。</p>
+      <ul class="strategy-list">
+        <li>大会賞金・ランキングで「競技」としての地位を確立</li>
+        <li>カードアート・品質の高さで高単価路線を維持</li>
+        <li>転売・投機を嫌い、ゲームプレイヤーを優遇する設計</li>
+        <li>デジタル版（MTG Arena）で参入障壁を下げ裾野を広げる</li>
+      </ul>
+      <div class="player-chips">
+        <span class="player-chip">MTG（ウィザーズ）</span>
+        <span class="player-chip">Flesh and Blood</span>
+      </div>
+    </div>
+
+    <div class="seg-card highlight">
+      <div class="seg-card-header">
+        <div class="seg-badge" style="background:#00b894"></div>
+        <div class="seg-card-title">D：教育・学習特化型</div>
+        <div class="seg-card-share">〈1%・成長中</div>
+      </div>
+      <p>ゲームを「学びのツール」として設計。エンタメ消費ではなく教育費として購入される。競技や投機とは無縁のマーケット。</p>
+      <ul class="strategy-list">
+        <li>学校・塾・教育委員会へのB2B直販が主流</li>
+        <li>「学習指導要領・探究学習との整合性」を訴求</li>
+        <li>無償配布・クラウドファンディングで認知を獲得してから有償展開</li>
+        <li>大学・研究機関との連携で信頼性を付加</li>
+      </ul>
+      <div class="player-chips">
+        <span class="player-chip">Hi!story（Highsto）</span>
+        <span class="player-chip">勉ゲー（TRYBE）</span>
+        <span class="player-chip">プロジェクトデザイン</span>
+        <span class="player-chip">マイナビ</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CALLOUT: BLANK SPACE -->
+  <div class="callout">
+    <div class="callout-title">★ 自社がいる「空白地帯」</div>
+    <p>
+      大手エンタメ型TCGは教育目的を持っていない。教育特化型は「本当に面白いゲーム」になっていない。<br><br>
+      <strong>「主体的な探究学習」×「本格的なゲーム体験」</strong> の掛け合わせは現状ほぼ空白地帯。<br><br>
+      ポジショニングマップ上では <strong>右・中央（教育軸×年齢中間）</strong> に競合がほぼ存在しない。学校への教育費購入＋保護者への玩具購入の両軸で訴求できる唯一のポジションでもある。
+    </p>
+  </div>
+
+  <footer>
+    出典：MOOV / タロスweb / note（かるた54）/ Highsto / プロジェクトデザイン / edtechzine 他｜2026-03-11 調査
+  </footer>
+
+</body>
+</html>
